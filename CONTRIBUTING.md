@@ -5,7 +5,7 @@ There are only a few rules to consider.
 - Follow the commit convention as follows:
   - if there is more than one change, the change in the commit name should be the most impactful change
   - put other changes in the description
-- no AI Slop allowed
+  - If using AI consider Checking the Code and Testing.
 - Test Before Committing/submitting them.
 
 ## Bug Reporting
