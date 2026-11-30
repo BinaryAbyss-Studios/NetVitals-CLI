@@ -6,21 +6,7 @@ import platform
 import shutil
 
 os_name = platform.system()
-def system_check():
-    if os_name == 'Windows':
-        try:
-            import pywifi
-            from pywifi import const
-        except ImportError as e:
-            print(f"[-] pywifi Package not found please install the package using (pip install pywifi): {e}")
-    elif os_name in ['Linux', 'darwin']:
-        os.system('clear')
-        if os_name == 'Linux':
-            if shutil.which('nmcli') is None:
-                print("[-] NetworkManager (nmcli) not found. Linux wifi management requires nmcli.")
-                sys.exit()
-            print("[+] Found nmcli Package")
-system_check()
+
 
 wordlist = "not defined"
 target = "not defined".strip("'")
@@ -480,7 +466,7 @@ def main():
     elif os_name == 'Linux':
         Linux_Boot()
     elif os_name == 'Darwin':
-        print("[-] os not supported yet")
+        print("[-] os not supported yet, MacOS are coming")
         pass
     else:
         print("[-] os not supported.")

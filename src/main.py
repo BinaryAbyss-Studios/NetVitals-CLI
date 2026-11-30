@@ -28,19 +28,11 @@ except ModuleNotFoundError:
 
     with open("Themes.py", 'w', encoding='utf-8') as TH:
         TH.write(Backup_Themes)
-    del Backup_Themes # ── Clears The variable for freeing Memory and preformance and also its now useless ─────────────
+    del Backup_Themes # ── useless ─────────────
     import Themes
     print(f"{Themes.LOG_SUCCESS} Loaded Themes (fallback recreated).")
 
 
 
-def main():
-    try:
-        Program.EntryBoot()
-    except (ModuleNotFoundError, ImportError, FileNotFoundError) as ex:
-        raise ModuleNotFoundError(f"[ IMPORT ERROR ] {ex}")
-    except Exception as e:
-        raise Exception(f"[ UNEXPECTED ERROR ] {e}")
-
 if __name__ == "__main__":
-    main()
+    Program.EntryBoot()

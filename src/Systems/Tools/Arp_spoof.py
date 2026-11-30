@@ -247,7 +247,7 @@ def get_default_gateway():
 
 def main():
     if os.geteuid() != 0:
-        print(f"[!] This tool needs root. Run with sudo.")
+        print("[!] You need to have root privileges to run this script.\n[-] Please try again, this time using 'sudo'.\n Exiting.")
         return 1
 
     print_banner()

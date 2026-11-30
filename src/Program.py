@@ -3,8 +3,9 @@ from time import sleep
 import socket  
 import os
 import sys
+import shutil
 
-# FORCE UNBUFFERED OUTPUT FOR EXE COMPATIBILITY
+# FORCE UNBUFFERED OUTPUT FOR EXECUTABLES COMPATIBILITY
 sys.stdout.reconfigure(line_buffering=True)
 sys.stderr.reconfigure(line_buffering=True)
 
@@ -16,6 +17,7 @@ import json
 from datetime import datetime
 import threading
 os_name = platform.system()
+
 
 def Clear_Console():
     if os_name == 'Windows':
@@ -40,6 +42,15 @@ stop_event = threading.Event()
 t = threading.Thread(target=spinner, args=(stop_event,))
 t.start()
 
+has_nmcli = True
+nmcli_warn = "This Mechine Dosent Contain the Package needed for this tool (nmcli) returning."
+if os_name == 'Linux':
+    if shutil.which('nmcli') is None:
+        print("[-] NetworkManager (nmcli) not found. Linux wifi management requires nmcli.")
+        has_nmcli = False
+    else:    
+        Clear_Console()
+        print("[+] Found nmcli Package")
 
 try: 
     import Themes as T # Themes Module for coloers and customization
@@ -48,14 +59,15 @@ try:
     from Systems.Tools import deauth_Attack as da_attack
     from Systems.Tools import Nmap_tool as NTool
     from Systems.Tools import Arp_spoof as ASP
+    from Systems.Tools import Hotspot as HP
 except (ModuleNotFoundError, ImportError) as e: 
     stop_event.set()
     t.join()
     print(f"[!] Could not found Some Essensials Files File. : {e}")
 
-# ── NetVitals Program version 1.6.1 ───────────────────────────────────
+# ── NetVitals Program version 1.6.3.2 ───────────────────────────────────
 #- Open Source on Github.
-version = "v1.6.2.2-stable"
+version = "v1.6.3.2"
 
 if os_name == "Windows":
     os.system(f"title NetVitals {version}")
@@ -63,7 +75,7 @@ elif os_name == "Linux" or os_name == "Darwin":
     os.system(f"""printf '\033]2;NetVitals {version}\a'""")
 else:
     pass
-
+        
 Default_wordlist = [
     "www", "mail", "remote", "blog", "webmail", "server", "ns1", "ns2", 
     "smtp", "vpn", "secure", "test", "dev", "api", "admin", "shop", 
@@ -97,7 +109,7 @@ def Menu():
     [3] Whois Lookup           [9] Deauth Attack.
     [4] Sniffer                [10] Nmap Simplified.
     [5] Subdomain Enumerator   [11] Arp Spoof.
-    [6] Discord ID Lookup
+    [6] Discord ID Lookup      [12] HotSpot.
 
              {T.COLOR_LIGHTGRAY}by: BinaryAbyss Studios, LLC {T.COLOR_BLUE} 
         [99] Exit    [01] More Options   [02] clear {T.COLOR_RESET}"""
@@ -108,7 +120,7 @@ def IpLookup(ip):
         print(f"{T.LOG_ERROR} Invalid Ip (argument)")
         return
     try:
-        Response = rq.get(f'https://ipinfo.io/{ip}/json', timeout=10)
+        Response = requests.get(f'https://ipinfo.io/{ip}/json', timeout=10)
 
         if not Response.ok:
             print(f"{T.LOG_ERROR} Request failed with status {Response.status_code}: {Response.text}")
@@ -208,7 +220,14 @@ def sniffer():
 
         while True:
             raw_packet, address = sniffer.recvfrom(65565)
-            print(f"Packet received from {address}: {raw_packet[:packets_]}")
+            src_ip = socket.inet_ntoa(raw_packet[12:16])
+            ip_header_len = (raw_packet[0] & 0x0F) * 4
+            tcp_header_len = (raw_packet[ip_header_len + 12] >> 4) * 4
+            payload_start = ip_header_len + tcp_header_len
+            payload_len = max(0, len(raw_packet) - payload_start)
+
+            print(f"received {payload_len} Bytes From: {src_ip}")
+            print(f" Raw Packet : {raw_packet[:packets_]}")
     except PermissionError:
          print(f"{T.LOG_ERROR} You must run this script with root/administrator privileges.")
          return
@@ -251,15 +270,15 @@ def check_subdomains(target_domain, subdomain_list):
 
 def Discord_ID_Lookup(ID_):
     try:
-        TOKEN = input(f"Program Require a Bot Token to Authentication for security reasons with in discord.\n Enter Token >").strip()
+        TOKEN = input(f"Program Require a Bot Token to Authentication for security reasons with in discord.\nEnter Token > ").strip()
         if not TOKEN:
             print(f"{T.LOG_WARN} Enter a Vaild Token")
             return
 
         headers = {
-            "Authorization": f"Bot {BOT_TOKEN}"
+            "Authorization": f"Bot {TOKEN}"
         }
-        response = requests.get(f"https://discordapp.com/api/v10/users/{ID_}", headers=headers)
+        response = requests.get(f"https://discord.com/api/v10/users/{ID_}", headers=headers)
         print(f"{T.LOG_SUCCESS} Request Made.")
 
         if response.status_code == 404:
@@ -329,22 +348,29 @@ def EntryBoot():
             elif cmd == "4":
                 sniffer()
             elif cmd == "5":
-                Target = input("Enter Target Domain> ").strip()
-                WorldList_path = input("Enter Worldlist Full Path (leave it for default)").strip()
-                if not WorldList_path:
-                    print(f"{T.LOG_INFO} Using default built-in wordlist...")
-                    check_subdomains(Target, Default_wordlist)
-                elif os.path.exists(WorldList_path):
-                    try:
-                        with open(WorldList_path, "r", encoding="utf-8") as file:
-                            wordlist = [line.strip() for line in file if line.strip()]
+                while True:
+                    Target = input("Enter Target Domain> ").strip()
+                    if not Target:
+                        print(f"{T.LOG_WARN} Invalid Target: Cannot enter Void.")
+                        break
+                    WorldList_path = input("Enter Worldlist Full Path (leave it for default)").strip()
+                    if not WorldList_path:
+                        print(f"{T.LOG_INFO} Using default built-in wordlist...")
+                        check_subdomains(Target, Default_wordlist)
+                        break 
+                    elif os.path.exists(WorldList_path):
+                        try:
+                            with open(WorldList_path, "r", encoding="utf-8") as file:
+                                wordlist = [line.strip() for line in file if line.strip()]
 
-                        print(f"{T.LOG_SUCCESS} Successfully loaded {len(wordlist)} subdomains.")
-                        check_subdomains(Target, wordlist)
-                    except Exception as e:
-                        print(f"{T.LOG_ERROR} Error reading file: {e}")
-                else:
-                    print(f"{T.LOG_ERROR} The file path '{WorldList_path}' does not exist.")
+                            print(f"{T.LOG_SUCCESS} Successfully loaded {len(wordlist)} subdomains.")
+                            check_subdomains(Target, wordlist)
+                            break
+                        except Exception as e:
+                            print(f"{T.LOG_ERROR} Error reading file: {e}")
+                            break
+                    else:
+                        print(f"{T.LOG_ERROR} The file path '{WorldList_path}' does not exist.")
             elif cmd == "6":
                 while True:
                     ID_ = input("Enter ID > ")
@@ -354,8 +380,11 @@ def EntryBoot():
                     Discord_ID_Lookup(ID_)
                     break
             elif cmd == "7":
-                print(f"{T.LOG_INFO} Running Script.")
-                bruteforcer.main()
+                if has_nmcli:
+                    print(f"{T.LOG_INFO} Running Script.")
+                    bruteforcer.main()
+                else:
+                    print(nmcli_warn)
             elif cmd == "8":
                 print(f"{T.LOG_INFO} Running Script.")
                 PW.main()
@@ -372,6 +401,12 @@ def EntryBoot():
                     ASP.main()
                 else:
                     print(f"{T.LOG_WARN} this script only supports GNU/Linux os (operating System)")
+            elif cmd == "12":
+                if has_nmcli:
+                    print(f"{T.LOG_INFO} Running Script.")
+                    HP.main()
+                else:
+                    print(nmcli_warn)
         # Other nessesary Commands
             elif cmd == "02" or cmd == "clear":
                 Clear_Console()

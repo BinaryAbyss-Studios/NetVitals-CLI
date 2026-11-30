@@ -23,36 +23,30 @@
 
 - **Officially supported on 3 OS platforms (Linux, macOS, Windows) — including all Linux distributions.**
 
-
-## Installations
-
+---
+# Installations
+Install the executable in [Releases](https://github.com/BinaryAbyss-Studios/NetVitals-CLI/releases/) file and run it.
 > **Disclamer**
 >
 > all executeable files in the releases, down is the manual installations.
-
 ---
+## Windows
 
-**Windows**
-
-- Method 1
-  Install the executable (exe) file and run it.
-
--  Method 2
   **run it directly from source (Manually)**
     
-  ***powershell method***
+ - ***powershell method***
 ```powershell
   git clone https://github.com/BinaryAbyssStudios/NetVitals-CLI.git
   cd NetVitals-CLI/
-  py setup.py # do pip install -r requirements.txt for manual installation if you want.
+  py setup.py
   py src/main.py # EntryPoint
 ``` 
 
-   ***Command prompt method***
+  - ***Command prompt method***
 ``` bash
   git clone https://github.com/BinaryAbyssStudios/NetVitals-CLI.git
   cd NetVitals-CLI/
-  py setup.py # do pip install -r requirements.txt for manual installation if you want.
+  py setup.py
   py src/main.py # EntryPoint
 ``` 
 
@@ -65,22 +59,23 @@ if your running it again after installation and run ( same directory (Same folde
 
 ---
 
-**Linux** *(All Distros)* & **MacOS**
+## **Linux** *(All Distros)* & **MacOS**
 
 - Method 1
   Install Project Zip File using the terminal git clone **(Directly from source)**:
 ``` bash
   git clone https://github.com/BinaryAbyssStudios/NetVitals-CLI.gits
   cd NetVitals-CLI/
-  python3 setup.py # do pip install -r requirements.txt for manual installation if you want.
+  python3 setup.py
   python3 src/main.py # EntryPoint
 ```
 
 if you want to run after installation again (same directory): 
 ``` bash
   cd NetVitals-CLI/
-  source .venv/bin/activate # Activate Virtual Enviroment # if fish terminal add .fish at the end (IF HAVE VIRTUAL ENVIROMENT)
+  source .venv/bin/activate # Activate Virtual Enviroment # if fish terminal add .fish at the end (IF THERE IS A VIRTUAL ENVIROMENT)
   python3 src/main.py # EntryPoint
 ```
-
 ---
+
+if you want to install the requirements without running setup.py "locally" simply run pip* **install -r requirements.txt**
