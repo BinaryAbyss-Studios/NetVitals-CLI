@@ -43,12 +43,9 @@ except KeyboardInterrupt:
     print("Process Terminated. KeyboardInterrupt")
     sys.exit()
 
-os_name = platform.system()
-prefix = "py" if os_name == "Windows" else "python3"
-
 
 if result.returncode != 0:
     print(f"[ INSTALLING ERROR ] {result.stderr}")
 else:
     print("[ INSTALL SUCCESS ]")
-    print(f"[</> Reported Success] Requirements has been installing, Run  '{prefix} src/main.py' to continue")
+    print(f"[</> Reported Success] Requirements has been installing, Run  '{venv_python} src/main.py' to continue")
