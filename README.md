@@ -23,20 +23,21 @@
 
 - **Officially supported on 3 OS platforms (Linux, macOS, Windows) — including all Linux distributions.**
 
+> **Disclamer**
+>
+> **for authorized testing / educational use only, Use it at your own Risk!**
+
 ---
 # Installations
 Install the executable in [Releases](https://github.com/BinaryAbyss-Studios/NetVitals-CLI/releases/) file and run it.
-> **Disclamer**
->
-> all executeable files in the releases, down is the manual installations.
----
+
 ## Windows
 
   **run it directly from source (Manually)**
     
  - ***powershell method***
-```powershell
-  git clone https://github.com/BinaryAbyssStudios/NetVitals-CLI.git
+``` bash
+  git clone https://github.com/BinaryAbyss-Studios/NetVitals-CLI.git
   cd NetVitals-CLI/
   py setup.py
   py src/main.py # EntryPoint
@@ -44,7 +45,7 @@ Install the executable in [Releases](https://github.com/BinaryAbyss-Studios/NetV
 
   - ***Command prompt method***
 ``` bash
-  git clone https://github.com/BinaryAbyssStudios/NetVitals-CLI.git
+  git clone https://github.com/BinaryAbyss-Studios/NetVitals-CLI.git
   cd NetVitals-CLI/
   py setup.py
   py src/main.py # EntryPoint
@@ -64,7 +65,7 @@ if your running it again after installation and run ( same directory (Same folde
 - Method 1
   Install Project Zip File using the terminal git clone **(Directly from source)**:
 ``` bash
-  git clone https://github.com/BinaryAbyssStudios/NetVitals-CLI.gits
+  git clone https://github.com/BinaryAbyss-Studios/NetVitals-CLI.git
   cd NetVitals-CLI/
   python3 setup.py
   python3 src/main.py # EntryPoint
