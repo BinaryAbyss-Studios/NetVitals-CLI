@@ -17,18 +17,6 @@ import shutil
 import subprocess
 import sys
 
-def system_check():
-    if shutil.which("nmap") is None:
-        if platform.system == "Windows":
-            print("[-] nmap  not found. This Program requires nmap.\n this maybe a enviroment table error, if you didnt create an variable for (nmap) it can cause this warn")
-            return
-        else:
-            print("[-] nmap  not found. This Program requires nmap.")
-            return
-    print("[+] Found nmap Package")
-
-system_check()
-
 OS_NAME = platform.system()  # "Linux", "Darwin" (macOS), or "Windows"
 
 
@@ -58,8 +46,12 @@ ROOT_REQUIRED_FLAGS = {"-sS", "-O", "-sU", "-A"}
 
 def check_nmap_installed():
     if shutil.which("nmap") is None:
-        print("[!] nmap is not installed. Install it with: sudo apt install nmap")
-        return
+        if platform.system == "Windows":
+            print("[-] nmap  not found. This Program requires nmap.\n this maybe a enviroment table error, if you didnt create an variable for (nmap) it can cause this warn")
+            return
+        else:
+            print("[-] nmap  not found. This Program requires nmap.")
+            return
 
 
 def is_root():

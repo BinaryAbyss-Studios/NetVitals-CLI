@@ -4,6 +4,7 @@ import socket
 import os
 import sys
 import shutil
+import whois
 
 # FORCE UNBUFFERED OUTPUT FOR EXECUTABLES COMPATIBILITY
 sys.stdout.reconfigure(line_buffering=True)
@@ -25,33 +26,6 @@ def Clear_Console():
     elif os_name in ['Linux', 'Darwin']:
         os.system('clear')
 
-Clear_Console()
-
-def spinner(stop_event, text="Loading"):
-    frames = "|/-\\"
-    i = 0
-    while not stop_event.is_set():
-        sys.stdout.write(f"\r{frames[i % len(frames)]} {text}...")
-        sys.stdout.flush()
-        i += 1
-        sleep(0.1)
-    sys.stdout.write(f"\r[  Done  ]           \n")
-    sys.stdout.flush()
-
-stop_event = threading.Event()
-t = threading.Thread(target=spinner, args=(stop_event,))
-t.start()
-
-has_nmcli = True
-nmcli_warn = "This Mechine Dosent Contain the Package needed for this tool (nmcli) returning."
-if os_name == 'Linux':
-    if shutil.which('nmcli') is None:
-        print("[-] NetworkManager (nmcli) not found. Linux wifi management requires nmcli.")
-        has_nmcli = False
-    else:    
-        Clear_Console()
-        print("[+] Found nmcli Package")
-
 try: 
     import Themes as T # Themes Module for coloers and customization
     from Systems.Tools import bruteforcer
@@ -60,14 +34,15 @@ try:
     from Systems.Tools import Nmap_tool as NTool
     from Systems.Tools import Arp_spoof as ASP
     from Systems.Tools import Hotspot as HP
+    from Systems.Tools import Handshake_Attack as HS_Attack
 except (ModuleNotFoundError, ImportError) as e: 
     stop_event.set()
     t.join()
-    print(f"[!] Could not found Some Essensials Files File. : {e}")
+    print(f"[!] Could not found Some Essensial Files File. : {e}")
 
-# ── NetVitals Program version 1.6.3.2 ───────────────────────────────────
+# ── NetVitals Program version 1.7.4.3 ───────────────────────────────────
 #- Open Source on Github.
-version = "v1.6.3.2"
+version = "v1.7.3.4"
 
 if os_name == "Windows":
     os.system(f"title NetVitals {version}")
@@ -75,7 +50,7 @@ elif os_name == "Linux" or os_name == "Darwin":
     os.system(f"""printf '\033]2;NetVitals {version}\a'""")
 else:
     pass
-        
+
 Default_wordlist = [
     "www", "mail", "remote", "blog", "webmail", "server", "ns1", "ns2", 
     "smtp", "vpn", "secure", "test", "dev", "api", "admin", "shop", 
@@ -93,26 +68,25 @@ Default_wordlist = [
     "public", "private", "hidden", "secret"
 ]
 
-Banner =  r"""
-▄█▄  █▄ ▄█████ ▄████▄ ▄█  █▄  ██ ▄████▄   ███   ▄█     ██████
-██▀█ ██ ██▄▄     ██   ██  ██  ██   ██    ██ ██  ██     █▄▄▄▄▄
-██ █▄██ ██▀▀     ██   ██  ██  ██   ██   ██▀▀▀██ ██     ▀▀▀▀██
-▀█  ██▀ ▀█████   ██    ▀██▀   ██   ██    ██ ██  ▀█████ ██████"""
+Banner =  f"""
+            ▄█▄  █▄ ▄█████ ▄████▄ ▄█  █▄  ██ ▄████▄   ███   ▄█     ██████
+            ██▀█ ██ ██▄▄     ██   ██  ██  ██   ██    ██ ██  ██     █▄▄▄▄▄
+            ██ █▄██ ██▀▀     ██   ██  ██  ██   ██   ██▀▀▀██ ██     ▀▀▀▀██
+            ▀█  ██▀ ▀█████   ██    ▀██▀   ██   ██    ██ ██  ▀█████ ██████ {version}"""
 def Menu():
     return f"""                         
-  ╭─────────────────╮         ╭────────────────────╮
-  |Network Discovery| --</>-- | Network Essensials |
-  ╰─────────────────╯         ╰────────────────────╯
-                
-    [1] Ip Lookup              [7] Network BruteForcer.
+  ╭─────────────────╮          ╭──────────────────╮           ╭───────────────────╮
+  |Network Discovery| -- </> --| Network Analysis | -- </> -- | Network Utilities |   
+  ╰─────────────────╯          ╰──────────────────╯           ╰───────────────────╯
+    [1] Ip Lookup              [7] Network BruteForcer.        [13] HotSpot.
     [2] Url Lookup             [8] Password Genarator.
     [3] Whois Lookup           [9] Deauth Attack.
-    [4] Sniffer                [10] Nmap Simplified.
+    [4] Nmap Simplified.       [10] Sniffer.
     [5] Subdomain Enumerator   [11] Arp Spoof.
-    [6] Discord ID Lookup      [12] HotSpot.
+    [6] Discord ID Lookup      [12] HandShake Wifi Attack.
 
-             {T.COLOR_LIGHTGRAY}by: BinaryAbyss Studios, LLC {T.COLOR_BLUE} 
-        [99] Exit    [01] More Options   [02] clear {T.COLOR_RESET}"""
+                            {T.COLOR_LIGHTGRAY}by: BinaryAbyss Studios, LLC {T.COLOR_BLUE} 
+                    [99] Exit    [01] More Options   [02] clear {T.COLOR_RESET}"""
 
 
 def IpLookup(ip):
@@ -217,7 +191,6 @@ def sniffer():
     try:
         sniffer = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_TCP)
         print(f"{T.LOG_SUCCESS} Sniffing network traffic... Press Ctrl+C to stop.")
-
         while True:
             raw_packet, address = sniffer.recvfrom(65565)
             src_ip = socket.inet_ntoa(raw_packet[12:16])
@@ -270,15 +243,15 @@ def check_subdomains(target_domain, subdomain_list):
 
 def Discord_ID_Lookup(ID_):
     try:
-        TOKEN = input(f"Program Require a Bot Token to Authentication for security reasons with in discord.\nEnter Token > ").strip()
+        TOKEN = input(f"{T.LOG_INFO} Program Require a Bot Token to Authentication for security reasons with in discord.\nEnter Token > ").strip()
         if not TOKEN:
-            print(f"{T.LOG_WARN} Enter a Vaild Token")
+            print(f"{T.LOG_WARN} Cannot Enter nothing.")
             return
 
         headers = {
             "Authorization": f"Bot {TOKEN}"
         }
-        response = requests.get(f"https://discord.com/api/v10/users/{ID_}", headers=headers)
+        response = requests.get(f"https://discord.com/api/v10/users/{ID_}", headers=headers, timeout=10)
         print(f"{T.LOG_SUCCESS} Request Made.")
 
         if response.status_code == 404:
@@ -286,12 +259,25 @@ def Discord_ID_Lookup(ID_):
 
         user_data = response.json()
         print(f"{T.LOG_SUCCESS} Converted to a Json Response.")
+        avatar_hash = user_data.get('avatar')
+        banner_hash = user_data.get('banner')
+        if avatar_hash:
+            extension = "gif" if avatar_hash.startswith("a_") else "png"
+            avatar_url = f"https://cdn.discordapp.com/avatars/{ID_}/{user_data.get('avatar')}.{extension}"
+        else:
+            avatar_url = None
+        if banner_hash:
+            extension = "gif" if banner_hash.startswith("a_") else "png"
+            banner_url = f"https://cdn.discordapp.com/banners/{ID_}/{banner_hash}.{extension}"
+        else:
+            banner_url = None
+
         compressed_data_ID = f"""
 Username : {user_data.get('username')}
 ID : {user_data.get('id')}")
 Bio : {user_data.get('bio')}
-Avatar: {user_data.get('avatar')}
-Banner: {user_data.get('banner')}
+Avatar: {avatar_url}
+Banner: {banner_hash}
 """
         print(compressed_data_ID)
     except Exception as e:
@@ -312,8 +298,6 @@ def More_Options():
         else:
             print(f"{T.LOG_ERROR} Invalid Input")
             
-stop_event.set()
-t.join()
 def EntryBoot():
     print(f"""
 {Banner}
@@ -346,7 +330,8 @@ def EntryBoot():
                         print(json.dumps(result, indent=2))
                         break
             elif cmd == "4":
-                sniffer()
+                print(f"{T.LOG_INFO} Running Script.")
+                NTool.main()
             elif cmd == "5":
                 while True:
                     Target = input("Enter Target Domain> ").strip()
@@ -373,18 +358,15 @@ def EntryBoot():
                         print(f"{T.LOG_ERROR} The file path '{WorldList_path}' does not exist.")
             elif cmd == "6":
                 while True:
-                    ID_ = input("Enter ID > ")
+                    ID_ = input("Enter ID > ").strip()
                     if not ID_:
                         print(f"{T.LOG_WARN} Enter a Vaild IP")
                         break
                     Discord_ID_Lookup(ID_)
                     break
             elif cmd == "7":
-                if has_nmcli:
-                    print(f"{T.LOG_INFO} Running Script.")
-                    bruteforcer.main()
-                else:
-                    print(nmcli_warn)
+                print(f"{T.LOG_INFO} Running Script.")
+                bruteforcer.main()
             elif cmd == "8":
                 print(f"{T.LOG_INFO} Running Script.")
                 PW.main()
@@ -392,21 +374,21 @@ def EntryBoot():
                 if os_name == 'Linux':
                     da_attack.main()
                 else:
-                    print(f"{T.LOG_WARN} this script only supports GNU/Linux os (operating System)")
+                    print(f"{T.LOG_WARN} this script only supports GNU/Linux os (operating Systems)")
             elif cmd == "10":
-                print(f"{T.LOG_INFO} Running Script.")
-                NTool.main()
+                sniffer()
             elif cmd == "11":
                 if os_name == 'Linux':
+                    print(f"{T.LOG_INFO} Running Script.")
                     ASP.main()
                 else:
                     print(f"{T.LOG_WARN} this script only supports GNU/Linux os (operating System)")
             elif cmd == "12":
-                if has_nmcli:
-                    print(f"{T.LOG_INFO} Running Script.")
-                    HP.main()
-                else:
-                    print(nmcli_warn)
+                print(f"{T.LOG_INFO} Running Script.")
+                HS_Attack.main()
+            elif cmd == "13":
+                print(f"{T.LOG_INFO} Running Script.")
+                HP.main()
         # Other nessesary Commands
             elif cmd == "02" or cmd == "clear":
                 Clear_Console()
@@ -423,7 +405,7 @@ def EntryBoot():
             else:
                 print(f"{T.LOG_ERROR} Invaild Input")
         except KeyboardInterrupt:
-            sys.exit(f"\n{T.LOG_INFO} CTRL C , KeyboardInterrupt , Closing Program.")
+            sys.exit(f"\n{T.LOG_INFO} KeyboardInterrupt")
         except Exception as e:
             print(f"{T.LOG_ERROR} Critical Error has Occured : {e}")
 

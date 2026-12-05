@@ -1,6 +1,6 @@
 import subprocess
 import platform
-
+import shutil
 os_name = platform.system()
 device_name = platform.node()
 def Menu_():
@@ -56,20 +56,19 @@ def list_adapters():
         name = line.split(": ")[1].split("@")[0]
         interfaces.append(name)
     print(interfaces)
-    
-    print("[=] Enter Current Wifi Card/Adapter , wlp, wlan ...")
-    wifi_adapter_temp = input("~$ ")
-    if wifi_adapter_temp not in interfaces:
-        print('[-] Device Is not Avaliable, Check if there is a Typo.')
-        return
-
-    print('[+] Device Found.')
-    wifi_card = wifi_adapter_temp
+    while not wifi_card:
+        print("[=] Enter Current Wifi Card/Adapter , wlp, wlan ...")
+        wifi_adapter_temp = input("~$ ").strip()
+        if wifi_adapter_temp not in interfaces:
+            print('[-] Device Is not Avaliable, Check if there is a Typo.')
+        else:
+            print('[+] Device Found.')
+            wifi_card = wifi_adapter_temp
 
 def start_hotspot():
     result = subprocess.run([
         "nmcli", "device", "wifi", "hotspot",
-        "iframe", f"{wifi_card}",
+        "ifname", f"{wifi_card}",
         "ssid", SSID,
         "password", PASSWORD
         ], check=True)
@@ -106,20 +105,34 @@ def stop_hotspotW():
 
 
 def main():
+    if os_name == "Linux":
+        if shutil.which('nmcli') is None:
+            print("[!] This Mechine Dosent Contain the Package needed for this tool (nmcli) returning.")
+            return
+        list_adapters()
     print(Menu_())
-    while True:
-        user_input = input("HotSpot~$ ").lower().strip()
-        if not user_input:
-            print("[-] Invaild Input")
-        elif user_input == "1":
-            if os_name == "Windows":
-                start_hotspotW()
-            elif os_name == "Linux":
-                start_hotspot()
-        elif user_input == "2":
-            if os_name == "Windows":
-                stop_hotspotW()
-            elif os_name == "Linux":
-                stop_hotspot()
-        elif user_input == "3":
-            Settings_Menu()
+    try:
+        while True:
+            user_input = input("HotSpot~$ ").lower().strip()
+            if not user_input:
+                print("[-] Invaild Input")
+            elif user_input == "1":
+                if os_name == "Windows":
+                    start_hotspotW()
+                elif os_name == "Linux":
+                    start_hotspot()
+            elif user_input == "2":
+                if os_name == "Windows":
+                    stop_hotspotW()
+                elif os_name == "Linux":
+                    stop_hotspot()
+            elif user_input == "3":
+                Settings_Menu()
+    except KeyboardInterrupt:
+        print("\n[!] Keyboard Interrupt. Cleaning up")
+    finally:
+        if os_name == 'Linux':
+            stop_hotspot()
+        else:
+            stop_hotspotW
+    return

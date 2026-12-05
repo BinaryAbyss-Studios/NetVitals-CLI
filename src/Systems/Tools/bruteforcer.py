@@ -432,6 +432,9 @@ elif os_name == 'Linux':
         if os.geteuid() != 0:
             print("[!] You need to have root privileges to run this script.\n[-] Please try again, this time using 'sudo'.\n Exiting.")
             return
+        if shutil.which("nmcli") is None:
+            print("[!] This Mechine Dosent Contain the Package needed for this tool (nmcli) returning.")
+            return
         global wifi_adapter
         try:
             Current_Network()
@@ -466,7 +469,7 @@ def main():
     elif os_name == 'Linux':
         Linux_Boot()
     elif os_name == 'Darwin':
-        print("[-] os not supported yet, MacOS are coming")
+        print("[-] os not supported yet.")
         pass
     else:
         print("[-] os not supported.")

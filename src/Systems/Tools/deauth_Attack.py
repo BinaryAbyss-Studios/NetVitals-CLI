@@ -10,15 +10,6 @@ from time import sleep
 from datetime import datetime
 os_name = platform.system()
 
-def system_check():
-    if os_name == 'Linux':
-        if shutil.which("aircrack-ng") is None:
-            print("[-] Aircrack-ng  not found. Linux Deauth Packets requires Aircrack-ng.")
-            return
-        print("[+] Found Aircrack-ng Package")
-    else:
-        pass
-system_check()
 
 active_wireless_networks = []
 
@@ -58,6 +49,10 @@ def Home_Menu():
 def main():
     if os.geteuid() != 0:
         print("[-] You need to have root privileges to run this script.\n[-] Please try again, this time using 'sudo'.\n Exiting.")
+        return
+
+    if shutil.which("aircrack-ng") is None:
+        print("[-] Aircrack-ng not found.")
         return
 
     print(Home_Menu())

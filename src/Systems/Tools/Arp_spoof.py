@@ -1,17 +1,3 @@
-#!/usr/bin/env python3
-"""
-arp_spoofer.py - ARP Spoofer / MITM tool for Netvitals.
-
-Poisons the ARP cache of a target and gateway to intercept traffic.
-Automatically restores ARP tables on exit (Ctrl+C).
-
-Requires:
-    - Python 3
-    - scapy
-    - Root 
-    - Linux only
-"""
-
 import os
 import sys
 import time
@@ -202,7 +188,6 @@ def print_banner():
     print(f"""
   ╔═══════════════════════════════╗
   ║       ARP Spoofer / MITM      ║
-  ║       Netvitals Project       ║
   ╚═══════════════════════════════╝""")
 
 
